@@ -2,7 +2,7 @@
 
 **Meterme** is a free, zero-login LLM API cost and routing optimizer built for engineering leads and founding engineers at SaaS teams running production AI workloads. Visitors describe their workload in plain English (or enter lines manually) to get an instant, source-backed savings breakdown across six providers—covering model downgrades, smart routing, prompt caching, batch pricing, and Meterline’s 20% committed capacity—with shareable public URLs and dynamic Open Graph cards.
 
-**Live URL:** _Pending Vercel deployment_
+**Live URL:** https://meterme.joanathan.in
 
 ## Screenshots & Demo Video
 
