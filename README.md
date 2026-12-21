@@ -6,8 +6,15 @@
 
 ## Screenshots & Demo Video
 
-- **Demo Video:** _Pending final recording_
-- **Screenshots:** _Pending live capture_
+- **Demo Video:** [Watch `public/media/demo.mp4`](public/media/demo.mp4) (end-to-end walkthrough: plain-English Gemini intake $\to$ inferred-field review $\to$ deterministic results & lever chart $\to$ PII-stripped public `/r/[id]` share page)
+
+| Landing & Plain-English Intake | AI Extraction with `Inferred` Badges |
+| :---: | :---: |
+| ![Landing & Intake](public/media/01-landing-intake.png) | ![Extracted Inferred Fields](public/media/02-extracted-inferred.png) |
+
+| Results Breakdown & Lever Chart | Public Shareable Report (`/r/[id]`, PII Stripped) |
+| :---: | :---: |
+| ![Results Breakdown](public/media/03-results-breakdown.png) | ![Public Shareable Report](public/media/05-public-report.png) |
 
 ## Quick Start
 

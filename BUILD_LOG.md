@@ -63,3 +63,16 @@
 - Need to verify live Neon + Gemini + Resend integration end-to-end and deploy to Vercel.
 **Tomorrow:**
 - Deploy live to Vercel, run Lighthouse mobile audit, test all live flows (intake, email, public `/r/[id]`, OG card), capture 3+ screenshots and demo video, finalize `README.md`, and submit before 11:59 PM IST.
+
+## Day 6 — 2026-12-21
+**Hours worked:** 2
+**Shipped today:**
+- Captured 5 full-resolution UI screenshots (`public/media/01-landing-intake.png` through `05-public-report.png`) and recorded a full H.264 demo walkthrough video (`public/media/demo.mp4`) using Playwright + ffmpeg against the production build.
+- Updated `README.md` with embedded screenshots, demo video link, and setup instructions, and verified all 13 required root markdown files exist (`README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, `METRICS.md`).
+- Cleaned temporary debug logs and verified Playwright end-to-end against production `next start`.
+**Learned:**
+- Catching and testing live against production mode (`next start`) surfaced a subtle OS-level `GEMINI_API_KEY` shadowing issue and Satori `display: flex` rules early, so the recorded demo flow runs smoothly end-to-end.
+**Stuck on:**
+- Final Vercel deployment, live URL paste into `README.md`, and running Chrome Lighthouse mobile audit on the deployed URL before submitting by 11:59 PM IST.
+**Tomorrow:**
+- Assignment deadline day (submit before 11:59 PM IST).
