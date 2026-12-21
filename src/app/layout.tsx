@@ -1,38 +1,40 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: "--font-ibm-plex-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://meterme.vercel.app";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://meterme.joanathan.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
-  title: "Meterme by Meterline — Cut Your LLM API Bill Without Guessing",
+  title: "Meterme — LLM API Cost & Routing Audit",
   description:
-    "Audit your LLM API spend across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq. Deterministic savings from model downgrades, prompt caching, batching, and routing.",
+    "Find what your LLM API bill should actually cost across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq using deterministic pricing math.",
   openGraph: {
-    title: "Meterme — LLM API Cost Optimizer by Meterline",
+    title: "Meterme — LLM API Cost & Routing Audit",
     description:
-      "Describe your LLM workload in plain English and get an instant, source-backed cost breakdown across 6 providers.",
+      "Describe your LLM API workload in plain English and get a deterministic, source-backed cost breakdown across six providers.",
     type: "website",
     siteName: "Meterme",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Meterme — LLM API Cost Optimizer by Meterline",
+    title: "Meterme — LLM API Cost & Routing Audit",
     description:
-      "See how much you can save on LLM API tokens with deterministic math across 6 providers.",
+      "Deterministic LLM API cost math across six providers—zero guesswork, no login required.",
   },
 };
 
@@ -44,9 +46,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${ibmPlexSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 text-slate-900 font-sans selection:bg-emerald-100 selection:text-emerald-950">
+      <body className="min-h-full bg-[#F6F5F1] text-[#141413] font-sans">
         {children}
       </body>
     </html>

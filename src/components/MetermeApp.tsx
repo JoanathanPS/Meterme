@@ -1,13 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  Calculator,
-  Plus,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, Calculator, Plus, Trash2 } from "lucide-react";
 import { analyzeWorkload, type PortfolioCostReport } from "@/lib/cost-engine";
 import {
   MODELS,
@@ -29,7 +23,7 @@ const STORAGE_KEY = "meterme:workload:v1";
 const DEFAULT_LINES: WorkloadLine[] = [
   {
     id: "default-1",
-    label: "Support Chat Assistant",
+    label: "Support chat assistant",
     modelId: "gpt-6.3-astra",
     requestsPerMonth: 40_000,
     avgInputTokens: 2_000,
@@ -41,7 +35,7 @@ const DEFAULT_LINES: WorkloadLine[] = [
   },
   {
     id: "default-2",
-    label: "Nightly Ticket Tagger",
+    label: "Nightly ticket tagger",
     modelId: "gpt-6.2-sol",
     requestsPerMonth: 200_000,
     avgInputTokens: 600,
@@ -61,7 +55,7 @@ const EXAMPLE_PROMPTS = [
 function createBlankLine(): WorkloadLine {
   return {
     id: `line-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-    label: "New LLM Workload",
+    label: "New API workload",
     modelId: "gpt-6.2-sol",
     requestsPerMonth: 25_000,
     avgInputTokens: 1_500,
@@ -88,7 +82,7 @@ export function MetermeApp() {
   const [formError, setFormError] = useState<string | null>(null);
   const [report, setReport] = useState<PortfolioCostReport | null>(null);
 
-  // Restore saved form state from localStorage across page reloads
+  // Restore saved form state from localStorage across reloads
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
@@ -134,7 +128,7 @@ export function MetermeApp() {
       setAiBanner({
         type: "fallback",
         message:
-          "Write at least a sentence about your workload, or edit the manual rows below.",
+          "Describe your workload in a sentence or two, or edit the rows directly below.",
       });
       return;
     }
@@ -142,7 +136,6 @@ export function MetermeApp() {
     setAiLoading(true);
     setAiBanner(null);
     setFormError(null);
-    // Clear stale results so user reviews extracted/inferred values before calculating
     setReport(null);
 
     try {
@@ -156,7 +149,6 @@ export function MetermeApp() {
         lines?: WorkloadLine[];
         notes?: string | null;
         error?: string;
-        fallbackToManual?: boolean;
       };
 
       if (!res.ok || !data.lines) {
@@ -165,7 +157,7 @@ export function MetermeApp() {
           type: "fallback",
           message:
             data.error ||
-            "Could not parse with AI. Switched to the manual form below—all cost calculations still work.",
+            "Could not parse with AI. Use the manual rows below—cost math still works.",
         });
         return;
       }
@@ -176,8 +168,8 @@ export function MetermeApp() {
         type: "info",
         message: `Extracted ${data.lines.length} workload ${
           data.lines.length === 1 ? "line" : "lines"
-        }. Review and adjust any fields marked "Inferred" below, then click Calculate savings.${
-          data.notes ? ` (${data.notes})` : ""
+        }. Review any fields marked "Inferred" below, then calculate.${
+          data.notes ? ` ${data.notes}` : ""
         }`,
       });
     } catch {
@@ -185,7 +177,7 @@ export function MetermeApp() {
       setAiBanner({
         type: "fallback",
         message:
-          "Network error calling AI intake. Use the manual form below—no AI is needed for cost math.",
+          "Network error reaching AI intake. Use the manual rows below—no AI is needed for calculations.",
       });
     } finally {
       setAiLoading(false);
@@ -232,7 +224,7 @@ export function MetermeApp() {
     if (!parsed.success) {
       setFormError(
         parsed.error.issues[0]?.message ||
-          "Please check your workload numbers and try again."
+          "Check your workload values and try again."
       );
       return;
     }
@@ -250,76 +242,69 @@ export function MetermeApp() {
     Boolean(line.inferredFields?.includes(field));
 
   return (
-    <div className="space-y-8">
-      {/* Step 1: Plain-English Intake */}
-      <section
-        aria-labelledby="intake-heading"
-        className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-      >
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-10">
+      {/* Plain-English Intake */}
+      <section aria-labelledby="intake-heading" className="border-t border-black/15 pt-6">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <div>
             <h2
               id="intake-heading"
-              className="flex items-center gap-2 text-base font-semibold text-slate-900"
+              className="text-base font-medium text-[#141413]"
             >
-              <Sparkles className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-              Describe your LLM API workload in plain English
+              Describe your workload in plain English
             </h2>
-            <p className="mt-0.5 text-sm text-slate-600">
-              AI only translates your text into editable rows. All cost math and
-              model recommendations are 100% deterministic code.
+            <p className="mt-0.5 text-sm text-[#57534E]">
+              Used once to draft editable rows below. Cost math stays 100% deterministic.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowManualForm((v) => !v)}
-            className="mt-2 self-start text-xs font-medium text-slate-600 underline underline-offset-4 hover:text-slate-900 sm:mt-0"
+            className="mt-1 cursor-pointer self-start text-xs font-medium text-[#57534E] underline underline-offset-4 hover:text-[#141413] sm:mt-0"
           >
-            {showManualForm ? "Hide manual rows" : "Skip AI — edit manually"}
+            {showManualForm ? "Hide manual rows" : "Edit manually without AI"}
           </button>
         </div>
 
         <form onSubmit={handlePlainEnglishSubmit} className="mt-4 space-y-3">
-          <div>
-            <label htmlFor="plain-english-input" className="sr-only">
-              Describe your LLM workload
-            </label>
-            <textarea
-              id="plain-english-input"
-              rows={3}
-              maxLength={1500}
-              value={plainText}
-              onChange={(e) => setPlainText(e.target.value)}
-              placeholder='e.g. "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
-            />
-          </div>
+          <label htmlFor="plain-english-input" className="sr-only">
+            Plain-English LLM workload description
+          </label>
+          <textarea
+            id="plain-english-input"
+            rows={3}
+            maxLength={1500}
+            value={plainText}
+            onChange={(e) => setPlainText(e.target.value)}
+            placeholder="We run a support bot on GPT-4-class models, 40k chats a month with a long system prompt, and a nightly job that tags 200k tickets."
+            className="w-full rounded-md border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#A8A29E] focus:border-[#141413] focus:outline-none"
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-500">Try an example:</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-[#57534E]">Load sample:</span>
               {EXAMPLE_PROMPTS.map((ex, i) => (
                 <button
                   key={ex}
                   type="button"
                   onClick={() => setPlainText(ex)}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                  className="cursor-pointer rounded border border-black/12 bg-[#FAF9F6] px-2.5 py-1 font-medium text-[#44403C] transition-colors hover:bg-white hover:text-[#141413]"
                 >
-                  Example {i + 1}
+                  {i === 0 ? "Support bot + tagger" : "Copilot + RAG"}
                 </button>
               ))}
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="font-mono text-xs text-slate-400">
+              <span className="font-mono text-xs tabular-nums text-[#78716C]">
                 {plainText.length}/1500
               </span>
               <button
                 type="submit"
                 disabled={aiLoading}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+                className="cursor-pointer rounded-md bg-[#141413] px-4 py-2 text-sm font-medium text-[#F6F5F1] transition-colors hover:bg-[#292524] disabled:opacity-60"
               >
-                {aiLoading ? "Extracting fields..." : "Extract workload"}
+                {aiLoading ? "Extracting..." : "Extract workload"}
               </button>
             </div>
           </div>
@@ -329,41 +314,35 @@ export function MetermeApp() {
           <div
             role="status"
             aria-live="polite"
-            className={`mt-4 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${
+            className={`mt-4 flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-sm ${
               aiBanner.type === "fallback"
-                ? "border-amber-200 bg-amber-50 text-amber-950"
-                : "border-emerald-200 bg-emerald-50 text-emerald-950"
+                ? "border-[#D97706]/30 bg-[#FEF3C7]/60 text-[#78350F]"
+                : "border-[#166534]/25 bg-[#F0FDF4] text-[#14532D]"
             }`}
           >
-            <AlertTriangle
-              className="mt-0.5 h-4 w-4 shrink-0"
-              aria-hidden="true"
-            />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span>{aiBanner.message}</span>
           </div>
         )}
       </section>
 
-      {/* Step 2: Manual / Reviewable Workload Lines */}
+      {/* Workload Ledger Rows */}
       {showManualForm && (
-        <section
-          aria-labelledby="workload-form-heading"
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-        >
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <section aria-labelledby="workload-form-heading" className="border-t border-black/15 pt-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
             <div>
               <h2
                 id="workload-form-heading"
-                className="text-base font-semibold text-slate-900"
+                className="text-base font-medium text-[#141413]"
               >
-                Review & edit workload lines ({lines.length})
+                Workload ledger ({lines.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-[#57534E]">
                 Saved automatically in your browser. Verify any{" "}
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-900">
+                <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 font-medium text-[#92400E]">
                   Inferred
                 </span>{" "}
-                estimates before calculating.
+                values before calculating.
               </p>
             </div>
 
@@ -371,33 +350,30 @@ export function MetermeApp() {
               type="button"
               onClick={addLine}
               disabled={lines.length >= 20}
-              className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-md border border-black/15 bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#141413] transition-colors hover:bg-white disabled:opacity-50"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Add workload line
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+              Add row
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="mt-4 divide-y divide-black/10 rounded-lg border border-black/12 bg-[#FAF9F6]">
             {lines.map((line, idx) => (
-              <div
-                key={line.id}
-                className="rounded-lg border border-slate-200 bg-slate-50/60 p-4"
-              >
-                <div className="mb-3 flex items-center justify-between gap-2">
+              <div key={line.id} className="p-4 sm:p-5">
+                <div className="mb-3 flex items-center justify-between gap-3">
                   <div className="flex-1">
                     <label
                       htmlFor={`label-${line.id}`}
-                      className="block text-xs font-medium text-slate-700"
+                      className="block text-xs text-[#57534E]"
                     >
-                      Workload #{idx + 1} name
+                      Workload name
                     </label>
                     <input
                       id={`label-${line.id}`}
                       type="text"
                       value={line.label}
                       onChange={(e) => updateLine(idx, "label", e.target.value)}
-                      className="mt-1 w-full max-w-md rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900"
+                      className="mt-1 w-full max-w-sm rounded-md border border-black/12 bg-white px-2.5 py-1.5 text-sm font-medium text-[#141413]"
                     />
                   </div>
                   {lines.length > 1 && (
@@ -405,23 +381,22 @@ export function MetermeApp() {
                       type="button"
                       onClick={() => removeLine(idx)}
                       aria-label={`Remove ${line.label}`}
-                      className="rounded-md p-2 text-slate-500 hover:bg-red-50 hover:text-red-700"
+                      className="cursor-pointer rounded-md p-2 text-[#57534E] transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
                     >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </button>
                   )}
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {/* Provider & Model */}
                   <div className="sm:col-span-2">
                     <label
                       htmlFor={`model-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                      className="flex items-center gap-1.5 text-xs text-[#57534E]"
                     >
                       Current provider & model
                       {isInferred(line, "modelId") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                           Inferred
                         </span>
                       )}
@@ -429,10 +404,8 @@ export function MetermeApp() {
                     <select
                       id={`model-${line.id}`}
                       value={line.modelId}
-                      onChange={(e) =>
-                        updateLine(idx, "modelId", e.target.value)
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                      onChange={(e) => updateLine(idx, "modelId", e.target.value)}
+                      className="mt-1 w-full rounded-md border border-black/12 bg-white px-2.5 py-1.5 text-sm text-[#141413]"
                     >
                       {PROVIDERS.map((p) => (
                         <optgroup key={p.id} label={p.label}>
@@ -446,15 +419,14 @@ export function MetermeApp() {
                     </select>
                   </div>
 
-                  {/* Task Type */}
                   <div>
                     <label
                       htmlFor={`task-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                      className="flex items-center gap-1.5 text-xs text-[#57534E]"
                     >
                       Task type
                       {isInferred(line, "taskType") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                           Inferred
                         </span>
                       )}
@@ -465,27 +437,24 @@ export function MetermeApp() {
                       onChange={(e) =>
                         updateLine(idx, "taskType", e.target.value as TaskType)
                       }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                      className="mt-1 w-full rounded-md border border-black/12 bg-white px-2.5 py-1.5 text-sm text-[#141413]"
                     >
-                      {(Object.keys(TASK_TYPE_LABELS) as TaskType[]).map(
-                        (key) => (
-                          <option key={key} value={key}>
-                            {TASK_TYPE_LABELS[key]}
-                          </option>
-                        )
-                      )}
+                      {(Object.keys(TASK_TYPE_LABELS) as TaskType[]).map((key) => (
+                        <option key={key} value={key}>
+                          {TASK_TYPE_LABELS[key]}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
-                  {/* Quality Requirement */}
                   <div>
                     <label
                       htmlFor={`quality-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                      className="flex items-center gap-1.5 text-xs text-[#57534E]"
                     >
-                      Quality requirement
+                      Quality bar
                       {isInferred(line, "qualityRequirement") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                           Inferred
                         </span>
                       )}
@@ -500,27 +469,26 @@ export function MetermeApp() {
                           e.target.value as QualityRequirement
                         )
                       }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"
+                      className="mt-1 w-full rounded-md border border-black/12 bg-white px-2.5 py-1.5 text-sm text-[#141413]"
                     >
-                      {(
-                        Object.keys(QUALITY_LABELS) as QualityRequirement[]
-                      ).map((key) => (
-                        <option key={key} value={key}>
-                          {QUALITY_LABELS[key]}
-                        </option>
-                      ))}
+                      {(Object.keys(QUALITY_LABELS) as QualityRequirement[]).map(
+                        (key) => (
+                          <option key={key} value={key}>
+                            {QUALITY_LABELS[key]}
+                          </option>
+                        )
+                      )}
                     </select>
                   </div>
 
-                  {/* Requests per month */}
                   <div>
                     <label
                       htmlFor={`reqs-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                      className="flex items-center gap-1.5 text-xs text-[#57534E]"
                     >
                       Requests / month
                       {isInferred(line, "requestsPerMonth") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                           Inferred
                         </span>
                       )}
@@ -538,19 +506,18 @@ export function MetermeApp() {
                           Math.max(1, Number(e.target.value) || 1)
                         )
                       }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900"
+                      className="mt-1 w-full rounded-md border border-black/12 bg-white px-2.5 py-1.5 font-mono text-sm tabular-nums text-[#141413]"
                     />
                   </div>
 
-                  {/* Avg input tokens */}
                   <div>
                     <label
                       htmlFor={`in-tok-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                      className="flex items-center gap-1.5 text-xs text-[#57534E]"
                     >
-                      Avg input tokens / req
+                      Avg input tokens
                       {isInferred(line, "avgInputTokens") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                           Inferred
                         </span>
                       )}
@@ -568,19 +535,18 @@ export function MetermeApp() {
                           Math.max(1, Number(e.target.value) || 1)
                         )
                       }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900"
+                      className="mt-1 w-full rounded-md border border-black/12 bg-white px-2.5 py-1.5 font-mono text-sm tabular-nums text-[#141413]"
                     />
                   </div>
 
-                  {/* Avg output tokens */}
                   <div>
                     <label
                       htmlFor={`out-tok-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                      className="flex items-center gap-1.5 text-xs text-[#57534E]"
                     >
-                      Avg output tokens / req
+                      Avg output tokens
                       {isInferred(line, "avgOutputTokens") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-medium text-[#92400E]">
                           Inferred
                         </span>
                       )}
@@ -598,68 +564,67 @@ export function MetermeApp() {
                           Math.max(1, Number(e.target.value) || 1)
                         )
                       }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900"
+                      className="mt-1 w-full rounded-md border border-black/12 bg-white px-2.5 py-1.5 font-mono text-sm tabular-nums text-[#141413]"
                     />
                   </div>
 
-                  {/* Repeated prefix share % */}
-                  <div>
-                    <label
-                      htmlFor={`prefix-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
-                    >
-                      Repeated prefix (%){" "}
-                      {isInferred(line, "repeatedPrefixShare") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-                          Inferred
-                        </span>
-                      )}
-                    </label>
-                    <input
-                      id={`prefix-${line.id}`}
-                      type="number"
-                      min={0}
-                      max={95}
-                      value={Math.round(line.repeatedPrefixShare * 100)}
-                      onChange={(e) =>
-                        updateLine(
-                          idx,
-                          "repeatedPrefixShare",
-                          Math.min(0.95, Math.max(0, Number(e.target.value) / 100))
-                        )
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900"
-                    />
-                  </div>
-
-                  {/* Batch-eligible share % */}
-                  <div>
-                    <label
-                      htmlFor={`batch-${line.id}`}
-                      className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
-                    >
-                      Can wait 24h / batch (%)
-                      {isInferred(line, "batchEligibleShare") && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-                          Inferred
-                        </span>
-                      )}
-                    </label>
-                    <input
-                      id={`batch-${line.id}`}
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={Math.round(line.batchEligibleShare * 100)}
-                      onChange={(e) =>
-                        updateLine(
-                          idx,
-                          "batchEligibleShare",
-                          Math.min(1, Math.max(0, Number(e.target.value) / 100))
-                        )
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm text-slate-900"
-                    />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor={`prefix-${line.id}`}
+                        className="flex items-center gap-1 text-xs text-[#57534E]"
+                      >
+                        Prefix %
+                        {isInferred(line, "repeatedPrefixShare") && (
+                          <span className="rounded bg-[#FEF3C7] px-1 py-0.5 text-[10px] font-medium text-[#92400E]">
+                            ?
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        id={`prefix-${line.id}`}
+                        type="number"
+                        min={0}
+                        max={95}
+                        value={Math.round(line.repeatedPrefixShare * 100)}
+                        onChange={(e) =>
+                          updateLine(
+                            idx,
+                            "repeatedPrefixShare",
+                            Math.min(0.95, Math.max(0, Number(e.target.value) / 100))
+                          )
+                        }
+                        className="mt-1 w-full rounded-md border border-black/12 bg-white px-2 py-1.5 font-mono text-sm tabular-nums text-[#141413]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor={`batch-${line.id}`}
+                        className="flex items-center gap-1 text-xs text-[#57534E]"
+                      >
+                        Batch %
+                        {isInferred(line, "batchEligibleShare") && (
+                          <span className="rounded bg-[#FEF3C7] px-1 py-0.5 text-[10px] font-medium text-[#92400E]">
+                            ?
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        id={`batch-${line.id}`}
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={Math.round(line.batchEligibleShare * 100)}
+                        onChange={(e) =>
+                          updateLine(
+                            idx,
+                            "batchEligibleShare",
+                            Math.min(1, Math.max(0, Number(e.target.value) / 100))
+                          )
+                        }
+                        className="mt-1 w-full rounded-md border border-black/12 bg-white px-2 py-1.5 font-mono text-sm tabular-nums text-[#141413]"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -667,32 +632,29 @@ export function MetermeApp() {
           </div>
 
           {formError && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
-            >
+            <p role="alert" className="mt-3 text-xs font-medium text-[#B91C1C]">
               {formError}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <p className="text-xs text-slate-500">
-              Supports 17 verified models across OpenAI, Anthropic, Google,
-              Mistral, DeepSeek & Groq (prices checked Dec 16, 2026).
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[#57534E]">
+              17 verified models across OpenAI, Anthropic, Google Gemini,
+              Mistral, DeepSeek & Groq (prices checked Dec 16, 2026)
             </p>
             <button
               type="button"
               onClick={handleCalculate}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#166534] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#14532D]"
             >
-              <Calculator className="h-4 w-4" aria-hidden="true" />
+              <Calculator className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Calculate savings
             </button>
           </div>
         </section>
       )}
 
-      {/* Step 3 & 4: Deterministic Cost Breakdown + Lead Capture */}
+      {/* Results */}
       {report && <ResultsView report={report} workload={lines} />}
 
       <FaqAndProof />

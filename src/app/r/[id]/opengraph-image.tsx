@@ -36,9 +36,9 @@ export default async function ReportOgImage({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#0f172a",
-          color: "#f8fafc",
-          padding: "56px 64px",
+          backgroundColor: "#F6F5F1",
+          color: "#141413",
+          padding: "60px 72px",
           fontFamily: "sans-serif",
         }}
       >
@@ -50,68 +50,77 @@ export default async function ReportOgImage({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-            <div
-              style={{
-                width: "44px",
-                height: "44px",
-                borderRadius: "10px",
-                backgroundColor: "#10b981",
-                color: "#022c22",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontWeight: 800,
-                fontSize: "24px",
-              }}
+            <svg
+              width="38"
+              height="38"
+              viewBox="0 0 28 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              M
-            </div>
+              <rect
+                x="1"
+                y="1"
+                width="26"
+                height="26"
+                rx="6"
+                stroke="#141413"
+                strokeWidth="1.75"
+              />
+              <path
+                d="M7 18.5A7.5 7.5 0 0 1 21 18.5"
+                stroke="#141413"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <line
+                x1="14"
+                y1="18.5"
+                x2="10.2"
+                y2="13.6"
+                stroke="#166534"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <circle cx="14" cy="18.5" r="1.75" fill="#141413" />
+            </svg>
             <div
               style={{
                 display: "flex",
                 alignItems: "baseline",
                 gap: "10px",
                 fontSize: "26px",
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
               <span>Meterme</span>
-              <span style={{ color: "#94a3b8", fontWeight: 400 }}>
+              <span style={{ color: "#57534E", fontWeight: 400, fontSize: "20px" }}>
                 by Meterline
               </span>
             </div>
           </div>
-          <div
-            style={{
-              fontSize: "18px",
-              color: "#34d399",
-              border: "1px solid #065f46",
-              backgroundColor: "#064e3b",
-              padding: "8px 16px",
-              borderRadius: "999px",
-            }}
-          >
-            LLM Cost Audit
+          <div style={{ display: "flex", fontSize: "18px", color: "#57534E" }}>
+            {`Report ${id}`}
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          <div style={{ fontSize: "24px", color: "#94a3b8" }}>
-            Potential annual LLM API savings
+          <div style={{ display: "flex", fontSize: "24px", color: "#57534E" }}>
+            Projected annual LLM API savings
           </div>
           <div
             style={{
               display: "flex",
               fontSize: "88px",
-              fontWeight: 800,
-              color: "#34d399",
+              fontWeight: 600,
+              color: "#166534",
               lineHeight: 1.05,
+              letterSpacing: "-0.03em",
             }}
           >
             {`${annualSavings}/yr`}
           </div>
-          <div style={{ display: "flex", fontSize: "30px", color: "#e2e8f0" }}>
-            {`${monthlySavings}/mo saved (${pct}% reduction across ${lineCount} ${
+          <div style={{ display: "flex", fontSize: "28px", color: "#44403C" }}>
+            {`${monthlySavings}/mo lower (${pct}% cut across ${lineCount} ${
               lineCount === 1 ? "workload" : "workloads"
             })`}
           </div>
@@ -121,20 +130,20 @@ export default async function ReportOgImage({
           style={{
             display: "flex",
             gap: "32px",
-            borderTop: "1px solid #334155",
-            paddingTop: "28px",
+            borderTop: "1px solid rgba(20,20,19,0.14)",
+            paddingTop: "24px",
             fontSize: "22px",
-            color: "#cbd5e1",
+            color: "#57534E",
           }}
         >
           <div style={{ display: "flex", gap: "8px" }}>
-            <span>Current spend:</span>
-            <strong style={{ color: "#ffffff" }}>{`${currentMo}/mo`}</strong>
+            <span>Current bill:</span>
+            <strong style={{ color: "#141413" }}>{`${currentMo}/mo`}</strong>
           </div>
           <div>→</div>
           <div style={{ display: "flex", gap: "8px" }}>
-            <span>Optimized spend:</span>
-            <strong style={{ color: "#34d399" }}>{`${optimizedMo}/mo`}</strong>
+            <span>Optimized bill:</span>
+            <strong style={{ color: "#166534" }}>{`${optimizedMo}/mo`}</strong>
           </div>
         </div>
       </div>

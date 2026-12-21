@@ -1,8 +1,28 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+::selection {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+:focus-visible {
+  outline: 2px solid #166534;
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  caret-color: #166534;
+}
+
+a {
+  text-underline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
