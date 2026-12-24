@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -50,6 +51,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-[#F6F5F1] text-[#141413] font-sans">
         {children}
+        <Analytics />
       </body>
     </html>
   );
